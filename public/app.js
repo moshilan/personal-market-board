@@ -6,6 +6,8 @@ import { resolveUpcomingFuelView } from './fuel-upcoming.js'
 import { resolveFuelReminder } from './fuel-reminder.js'
 import { renderChenpiReference } from './chenpi-reference.mjs'
 
+const CHENPI_ENABLED = false
+
 const app = document.querySelector('#app')
 const readingNote = document.querySelector('#reading-note')
 const refreshButton = document.querySelector('.display-refresh')
@@ -14,7 +16,17 @@ const pageKicker = document.querySelector('#page-kicker')
 const pageShell = document.querySelector('.page-shell')
 const topbar = document.querySelector('.topbar')
 const collectionStatus = document.querySelector('#collection-status')
-const navigationButtons = [...document.querySelectorAll('[data-view]')]
+const bottomNavigation = document.querySelector('.bottom-nav')
+if (CHENPI_ENABLED) {
+  const button = element('button', '', '陈皮')
+  button.type = 'button'
+  button.dataset.view = 'chenpi'
+  const icon = element('span', '', '❀')
+  icon.setAttribute('aria-hidden', 'true')
+  button.prepend(icon)
+  bottomNavigation.append(button)
+}
+const navigationButtons = [...bottomNavigation.querySelectorAll('[data-view]')]
 const formatter = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 let hasRendered = false
 let activeView = 'home'
@@ -799,6 +811,7 @@ function render(data) {
 }
 
 function selectView(viewName, focus = false) {
+  if (!navigationButtons.some((button) => button.dataset.view === viewName)) return
   activeView = viewName
   const titles = { home: ['日常行情', null], gold: ['黄金', '国际、国内与品牌黄金'], silver: ['白银', '国际与国内白银'], exchange: ['汇率', null], fuel: ['广东油价', null], chenpi: ['新会陈皮', '价格参考'] }
   pageTitle.textContent = titles[viewName][0]
